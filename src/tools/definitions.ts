@@ -125,7 +125,7 @@ export const tools: ToolDefinition[] = [
       'Extract normative requirements (shall/must/may) from the PDF specification (ISO 32000-2). ' +
       'Returns structured requirements with the sentence context, section, and requirement level. ' +
       'It tells you what the specification requires, never whether a given PDF satisfies it — ' +
-      'to check a file, use pdf-verify-mcp (validate_conformance / evaluate_policy). ' +
+      "checking a file is pdf-verify-mcp's job. " +
       'Ids R-<section>-<n> number the sentences in the order found here; the <n> does NOT ' +
       'correspond to a veraPDF ruleId (match on the section number only).',
     inputSchema: GetRequirementsSchema,

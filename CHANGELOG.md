@@ -41,6 +41,16 @@ Annex subsections can be named by their number alone (#37). OpenSpec change `ann
   candidate. `sectionNumber` in the response is still the key (the whole title); the boundary
   rules and `.golden` are unchanged.
 
+### Changed
+
+- **`get_requirements` no longer names pdf-verify-mcp's tools in its description**
+  (pdf-agent-stack#65). Its last sentence ended "use pdf-verify-mcp (validate_conformance /
+  evaluate_policy)". In the Grok Build 1.0.104 evaluation, all 8 searches that were
+  looking for `evaluate_policy` returned `get_requirements` first (380 characters, so
+  the name weighed heavily). The sentence now says that checking a file is
+  pdf-verify-mcp's job; the `instructions` still name both tools. `src/registry.test.ts`
+  checks that no description names a tool of another server.
+
 ## [0.14.0] - 2026-11-06
 
 Proposed version: 0.14.0 (the maintainer decides; `code` values change). OpenSpec changes

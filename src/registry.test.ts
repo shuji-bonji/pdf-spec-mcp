@@ -93,6 +93,26 @@ describe('tool registry (external spec)', () => {
     }
   });
 
+  // pdf-agent-stack#65: the host's tool search ranked get_requirements first for a query
+  // looking for pdf-verify-mcp's evaluate_policy, because this description named it.
+  it('no description names a tool of another server', () => {
+    const others = [
+      'validate_conformance',
+      'evaluate_policy',
+      'verify_signatures',
+      'verify_integrity',
+      'detect_pades_level',
+      'read_text',
+      'ensure_pdfa',
+      'ensure_tagged',
+    ];
+    for (const tool of listed) {
+      for (const other of others) {
+        expect(tool.description ?? '', `${tool.name} → ${other}`).not.toContain(other);
+      }
+    }
+  });
+
   it('every tool takes an object', () => {
     for (const tool of listed) {
       expect(tool.inputSchema.type, tool.name).toBe('object');
