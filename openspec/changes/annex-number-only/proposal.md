@@ -1,6 +1,6 @@
 ---
-approved:
-pr:
+approved: 2026-12-19
+pr: 43
 implementation: required
 targets: [get-section]
 ---
