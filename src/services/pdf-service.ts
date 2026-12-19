@@ -44,7 +44,12 @@ import {
   type LoadedIndex,
   type RequirementsIndex,
 } from './index-store.js';
-import { buildSectionIndex, collectSubtree, findSection } from './outline-resolver.js';
+import {
+  annexChildMatches,
+  buildSectionIndex,
+  collectSubtree,
+  findSection,
+} from './outline-resolver.js';
 import { evictDocument, getOutlineWithPages, loadDocument, reloadDocument } from './pdf-loader.js';
 import { enrichSpecInfo, getSpecPath, getSpecVersion, resolveSpecId } from './pdf-registry.js';
 import { extractRequirementsFromContent } from './requirement-extractor.js';
@@ -56,10 +61,6 @@ import { collectStructTreeTables } from './table-collector.js';
 // ========================================
 
 /**
- * Service class for PDF specification operations.
- * Encapsulates all state management and caching logic.
- */
-/**
  * What `R-<section>-<n>` means (SPEC-PDFSPEC-GET-REQUIREMENTS-009・#40). veraPDF's ruleId
  * (`ISO 14289-1:2014 7.1-3`) has the same shape, but its number is the profile's own.
  */
@@ -68,6 +69,24 @@ export const REQUIREMENT_ID_NOTE =
   'within the section. They do not correspond to veraPDF ruleIds (e.g. "ISO 14289-1:2014 ' +
   '7.1-3"): R-7.1-3 and veraPDF 7.1-3 are different sentences. Match on the section number only.';
 
+/**
+ * An Annex subsection number that starts two or more keys (SPEC-PDFSPEC-GET-SECTION-014).
+ * Refuse rather than pick one, and name every candidate.
+ */
+function throwIfAmbiguousAnnexChild(index: SectionIndex, query: string): void {
+  const candidates = annexChildMatches(index, query);
+  if (candidates.length < 2) return;
+  throw new ValidationError(
+    `Section "${query}" matches more than one section: ` +
+      `${candidates.map((s) => `"${s.sectionNumber}"`).join(', ')}. Pass one of them as section.`,
+    { next_actions: [NEXT_ACTIONS.getStructure()] },
+  );
+}
+
+/**
+ * Service class for PDF specification operations.
+ * Encapsulates all state management and caching logic.
+ */
 class PDFSpecService {
   // Per-spec caches (Map<SpecId, Promise<T>>)
   private sectionIndexMap: Map<string, Promise<SectionIndex>>;
@@ -277,6 +296,7 @@ class PDFSpecService {
     const section = findSection(index, sectionId);
 
     if (!section) {
+      throwIfAmbiguousAnnexChild(index, sectionId);
       const suggestions = findSimilarSections(index, sectionId);
       const msg =
         suggestions.length > 0
@@ -481,6 +501,7 @@ class PDFSpecService {
       const root = findSection(index, section);
 
       if (!root) {
+        throwIfAmbiguousAnnexChild(index, section);
         // SPEC-PDFSPEC-COMMON-ERRORS-002: what the arguments point at is missing (0.13.x: CONTENT_ERROR)
         throw new ValidationError(
           `Section "${section}" not found. Use get_structure to see available sections.`,

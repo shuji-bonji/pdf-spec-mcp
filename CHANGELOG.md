@@ -11,6 +11,9 @@ Three responses now say what an empty value means (#38, #39, #40). OpenSpec chan
 `explain-empty-results` (#42): SPEC-PDFSPEC-GET-DEFINITIONS-001 (new capability),
 SPEC-PDFSPEC-LIST-SPECS-002 and SPEC-PDFSPEC-GET-REQUIREMENTS-009 added.
 
+Annex subsections can be named by their number alone (#37). OpenSpec change `annex-number-only`
+(#43): SPEC-PDFSPEC-GET-SECTION-014 added.
+
 ### Added
 
 - **`get_definitions` names the clause it searched when nothing was found** (#38). It searches only
@@ -29,6 +32,14 @@ SPEC-PDFSPEC-LIST-SPECS-002 and SPEC-PDFSPEC-GET-REQUIREMENTS-009 added.
   order this server found them; veraPDF's `ISO 14289-1:2014 7.1-3` has the same shape, but its
   number is the profile's own, so `R-7.1-3` and veraPDF `7.1-3` are different sentences. Match on
   the section number only. The id format is unchanged.
+- **`get_section`, `get_tables` and `get_requirements` accept an Annex subsection number on its own**
+  (`F.1`, `H.5`, `F.3.7`). The outline gives Annex subsections no number, so their key is the whole
+  title (`F.1 General`), and `section` had to match it exactly: `F.1` failed with
+  `INVALID_ARGUMENT` while body sections (`7.9.7`) worked by number. A number of that shape that is
+  not itself a key now finds the one key that starts with the number and a space (`A.1` never
+  finds `A.10 Details`). Two or more such keys fail with `INVALID_ARGUMENT`, naming every
+  candidate. `sectionNumber` in the response is still the key (the whole title); the boundary
+  rules and `.golden` are unchanged.
 
 ## [0.14.0] - 2026-11-06
 

@@ -383,12 +383,17 @@ Every answer carries `pageRange` and `boundary`. `boundary` says how each end of
 
 Anything other than `heading` / `heading`, `heading` / `page` or `heading` / `document` means the cut fell on a page edge: read the neighbouring section too before relying on the content. For a parent section, `start` is the parent's own and `end` is its last descendant's.
 
+An Annex subsection has no number of its own in the outline, so its `sectionNumber` is the whole title (`F.1 General`). `get_section`, `get_tables` and `get_requirements` also accept the number alone (`F.1`, `F.3.7`): it finds the one section whose key starts with that number and a space (`A.1` never finds `A.10 Details`). When two sections start with the same number, the call fails with `INVALID_ARGUMENT` and names both.
+
 ```jsonc
 // PDF 2.0 Section 7.3.4.2 (Literal Strings)
 { "section": "7.3.4.2" }
 
 // PDF 2.0 Annex A
 { "section": "Annex A" }
+
+// An Annex subsection by its number alone (its key is the whole title, "F.1 General")
+{ "section": "F.1" }
 
 // TS 32002 Section 5
 { "spec": "ts32002", "section": "5" }

@@ -101,6 +101,25 @@ export function collectSubtree(index: SectionIndex, rootKey: string): SectionInf
   return index.flatOrder.filter((s) => keys.has(s.sectionNumber));
 }
 
+/** An Annex subsection number on its own: one capital letter, then `.n` repeated (`F.1`, `F.3.7`). */
+const ANNEX_CHILD_NUMBER = /^[A-Z](\.\d+)+$/;
+
+/**
+ * The sections an Annex subsection number alone may mean (SPEC-PDFSPEC-GET-SECTION-014・#37).
+ *
+ * The outline gives Annex subsections no number of their own, so their key is the whole
+ * title (`F.1 General`, pitfall 2b). A key is a candidate only when it starts with the
+ * number followed by a space, so `A.1` never reaches `A.10 Details`. Empty unless `query`
+ * has the shape of an Annex subsection number.
+ */
+export function annexChildMatches(index: SectionIndex, query: string): SectionInfo[] {
+  if (!ANNEX_CHILD_NUMBER.test(query)) return [];
+  const prefix = `${query} `;
+  // The map holds each section under more than one key (also lower-cased), so collect the
+  // distinct sections, in document order.
+  return [...new Set(index.flatOrder)].filter((s) => s.sectionNumber.startsWith(prefix));
+}
+
 /**
  * Find a section by flexible matching
  */
@@ -118,6 +137,11 @@ export function findSection(index: SectionIndex, query: string): SectionInfo | u
     const annex = index.sections.get(`Annex ${query.toUpperCase()}`);
     if (annex) return annex;
   }
+
+  // An Annex subsection by its number alone (`F.1` for the key `F.1 General`). Only when the
+  // number names exactly one key: callers report two or more as ambiguous.
+  const annexChildren = annexChildMatches(index, query);
+  if (annexChildren.length === 1) return annexChildren[0];
 
   return undefined;
 }

@@ -383,9 +383,14 @@ npx -y @shuji-bonji/pdf-spec-mcp@latest --clear-cache    # ディレクトリご
 
 `heading` / `heading`、`heading` / `page`、`heading` / `document` 以外の組み合わせはページの端で切れています。内容を根拠にする前に、隣の節も読んでください。親節では `start` が親自身の値、`end` が最後の子孫の値です。
 
+附属書の子の節は outline に番号が無いので、`sectionNumber` は題の全体（`F.1 General`）です。`get_section`・`get_tables`・`get_requirements` は番号だけ（`F.1`・`F.3.7`）でも引けます。その番号と空白で始まる鍵を 1 つ探します（`A.1` で `A.10 Details` は引きません）。同じ番号で始まる節が 2 つあるときは、`INVALID_ARGUMENT` で両方の鍵を示します。
+
 ```jsonc
 // PDF 2.0 のセクション 7.3.4.2（Literal Strings）
 { "section": "7.3.4.2" }
+
+// 附属書の子の節を番号だけで（鍵は題の全体「F.1 General」）
+{ "section": "F.1" }
 
 // PDF 2.0 の Annex A
 { "section": "Annex A" }

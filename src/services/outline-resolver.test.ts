@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { OutlineEntry } from '../types/index.js';
-import { buildSectionIndex, collectSubtree, findSection } from './outline-resolver.js';
+import {
+  annexChildMatches,
+  buildSectionIndex,
+  collectSubtree,
+  findSection,
+} from './outline-resolver.js';
 
 function makeOutline(): OutlineEntry[] {
   return [
@@ -171,6 +176,51 @@ describe('findSection', () => {
 
   it('returns undefined for non-existent section', () => {
     expect(findSection(index, '99.99')).toBeUndefined();
+  });
+});
+
+describe('SPEC-PDFSPEC-GET-SECTION-014 附属書の子の節を番号だけで引く（findSection）', () => {
+  // 附属書の子は outline に番号が無く、鍵は題の全体になる
+  const annex = (children: string[]): OutlineEntry[] => [
+    {
+      title: 'Annex A (informative) Examples',
+      page: 1,
+      sectionNumber: 'Annex A',
+      children: children.map((title, i) => ({
+        title,
+        page: i + 2,
+        sectionNumber: null,
+        children: [],
+      })),
+    },
+  ];
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 番号だけで引く', () => {
+    const index = buildSectionIndex(annex(['A.1 General', 'A.2 Details']), 10);
+    expect(findSection(index, 'A.1')?.sectionNumber).toBe('A.1 General');
+    expect(findSection(index, 'A.2')?.sectionNumber).toBe('A.2 Details');
+  });
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 似た番号に当たらない', () => {
+    const index = buildSectionIndex(annex(['A.10 Details']), 20);
+    expect(findSection(index, 'A.1')).toBeUndefined();
+    expect(annexChildMatches(index, 'A.1')).toEqual([]);
+  });
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 同じ番号で始まる鍵が 2 つあれば、どちらも返さず候補を並べる', () => {
+    const index = buildSectionIndex(annex(['A.1 General', 'A.1 Overview']), 10);
+    expect(findSection(index, 'A.1')).toBeUndefined();
+    expect(annexChildMatches(index, 'A.1').map((s) => s.sectionNumber)).toEqual([
+      'A.1 General',
+      'A.1 Overview',
+    ]);
+  });
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 附属書の番号の形でない入力は広げない', () => {
+    const index = buildSectionIndex(annex(['A.1 General']), 10);
+    expect(annexChildMatches(index, 'A')).toEqual([]);
+    expect(annexChildMatches(index, 'a.1')).toEqual([]);
+    expect(annexChildMatches(index, 'A.1 Gen')).toEqual([]);
   });
 });
 

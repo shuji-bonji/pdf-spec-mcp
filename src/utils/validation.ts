@@ -90,7 +90,9 @@ export const GetStructureSchema = z.object(getStructureShape).strict();
 
 export const getSectionShape = {
   spec: zSpec,
-  section: zSection.describe('Section number, e.g. "12.5.6.10" or "Annex A".'),
+  section: zSection.describe(
+    'Section number, e.g. "12.5.6.10", "Annex A", or an Annex subsection by its number ("F.1").',
+  ),
 };
 export const GetSectionSchema = z.object(getSectionShape).strict();
 

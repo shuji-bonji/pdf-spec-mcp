@@ -1039,3 +1039,82 @@ describe('SPEC-PDFSPEC-GET-REQUIREMENTS-009 要件の ID が veraPDF の規則�
     expect(result.note).toMatch(/section number only/);
   });
 });
+
+describe('SPEC-PDFSPEC-GET-SECTION-014 附属書の子の節を番号だけで引く', () => {
+  // 附属書の子は outline に番号が無く、鍵は題の全体（A.1 General）になる
+  const annexOutline = (children: [string, number][]): OutlineEntry[] => [
+    {
+      title: 'Annex A (informative) Examples',
+      page: 1,
+      sectionNumber: 'Annex A',
+      children: children.map(([title, page]) => ({
+        title,
+        page,
+        sectionNumber: null,
+        children: [],
+      })),
+    },
+  ];
+  const annexDoc = (second: string) =>
+    createDoc([
+      [headingFixture('Annex A (informative) Examples'), paragraphFixture('Preamble.')],
+      [
+        headingFixture('A.1 General'),
+        paragraphFixture('Table A.1 — Kinds'),
+        tableFixture(['Key', 'Value'], [['Kind', 'Text']]),
+        paragraphFixture('A conforming reader shall ignore unknown kinds.'),
+      ],
+      [headingFixture(second), paragraphFixture('Other body.')],
+    ]);
+  const annex = (second = 'A.2 Details') =>
+    createService(
+      annexDoc(second),
+      annexOutline([
+        ['A.1 General', 2],
+        [second, 3],
+      ]),
+    );
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 番号だけで引く（get_section）', async () => {
+    const result = await annex().getSectionContent('A.1', 'test-spec');
+    expect(result.sectionNumber).toBe('A.1 General');
+    // 題まで書いたときと同じ節
+    const full = await annex().getSectionContent('A.1 General', 'test-spec');
+    expect(result).toEqual(full);
+  });
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 get_tables と get_requirements も番号だけで引ける', async () => {
+    const svc = annex();
+    const tables = await svc.getTables('A.1', undefined, 'test-spec');
+    expect(tables.tables.length).toBeGreaterThan(0);
+    const requirements = await svc.getRequirements('A.1', undefined, 'test-spec');
+    expect(requirements.requirements.map((r) => r.text)).toContain(
+      'A conforming reader shall ignore unknown kinds.',
+    );
+    expect(requirements.requirements[0]?.section).toBe('A.1 General');
+  });
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 似た番号に当たらない', async () => {
+    const svc = createService(annexDoc('A.10 Details'), annexOutline([['A.10 Details', 3]]));
+    await expect(svc.getSectionContent('A.1', 'test-spec')).rejects.toMatchObject({
+      code: 'INVALID_ARGUMENT',
+    });
+  });
+
+  it('SPEC-PDFSPEC-GET-SECTION-014 同じ番号で始まる鍵が 2 つあれば INVALID_ARGUMENT で候補を並べる', async () => {
+    const svc = annex('A.1 Overview');
+    for (const call of [
+      () => svc.getSectionContent('A.1', 'test-spec'),
+      () => svc.getTables('A.1', undefined, 'test-spec'),
+      () => svc.getRequirements('A.1', undefined, 'test-spec'),
+    ]) {
+      const error = await call().then(
+        () => undefined,
+        (e: unknown) => e as { code?: string; message?: string },
+      );
+      expect(error?.code).toBe('INVALID_ARGUMENT');
+      expect(error?.message).toContain('"A.1 General"');
+      expect(error?.message).toContain('"A.1 Overview"');
+    }
+  });
+});
