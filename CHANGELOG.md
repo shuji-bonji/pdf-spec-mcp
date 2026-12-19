@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-19
+
 Three responses now say what an empty value means (#38, #39, #40). OpenSpec change
 `explain-empty-results` (#42): SPEC-PDFSPEC-GET-DEFINITIONS-001 (new capability),
 SPEC-PDFSPEC-LIST-SPECS-002 and SPEC-PDFSPEC-GET-REQUIREMENTS-009 added.
