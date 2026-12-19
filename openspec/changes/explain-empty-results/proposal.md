@@ -1,6 +1,6 @@
 ---
-approved:
-pr:
+approved: 2026-12-19
+pr: 42
 implementation: required
 targets: [get-definitions, list-specs, get-requirements]
 ---
