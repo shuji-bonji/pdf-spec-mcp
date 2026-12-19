@@ -992,3 +992,50 @@ describe('SPEC-PDFSPEC-COMMON-ERRORS-002 引数の誤りは INVALID_ARGUMENT を
     });
   });
 });
+
+describe('SPEC-PDFSPEC-GET-DEFINITIONS-001 0 件のときは、探した節と次の手を返す', () => {
+  const termsDoc = () =>
+    createDoc([
+      [
+        headingFixture('3 Terms and definitions'),
+        paragraphFixture('3.1'),
+        paragraphFixture('annotation'),
+        paragraphFixture('object that associates content with a location on a page'),
+      ],
+      [headingFixture('4 Notation'), paragraphFixture('Body.')],
+    ]);
+  const terms = () =>
+    createService(
+      termsDoc(),
+      outline([
+        ['3 Terms and definitions', 1],
+        ['4 Notation', 2],
+      ]),
+    );
+
+  it('SPEC-PDFSPEC-GET-DEFINITIONS-001 用語の節に無い語', async () => {
+    const result = await terms().getDefinitions('outline', 'iso32000-2');
+    expect(result.definitions).toEqual([]);
+    expect(result.searchedSection).toEqual({ section: '3', title: 'Terms and definitions' });
+    expect(result.next?.[0]?.action).toBe('call_search_spec');
+    expect(result.next?.[0]?.reason).toContain('search_spec with query "outline"');
+  });
+
+  it('SPEC-PDFSPEC-GET-DEFINITIONS-001 見つかったときは searchedSection と next を付けない', async () => {
+    const result = await terms().getDefinitions(undefined, 'iso32000-2');
+    expect(result.totalDefinitions).toBeGreaterThan(0);
+    expect(result.searchedSection).toBeUndefined();
+    expect(result.next).toBeUndefined();
+  });
+});
+
+describe('SPEC-PDFSPEC-GET-REQUIREMENTS-009 要件の ID が veraPDF の規則の番号と対応しないことを書く', () => {
+  it('SPEC-PDFSPEC-GET-REQUIREMENTS-009 応答の note', async () => {
+    const doc = createDoc([[headingFixture('7.1 General'), paragraphFixture('A file shall be.')]]);
+    const svc = createService(doc, outline([['7.1 General', 1]]));
+    const result = await svc.getRequirements('7.1', undefined, 'test-spec');
+    expect(result.requirements[0]?.id).toBe('R-7.1-1');
+    expect(result.note).toMatch(/do not correspond to veraPDF ruleIds/);
+    expect(result.note).toMatch(/section number only/);
+  });
+});

@@ -159,3 +159,23 @@ describe('tool registry (external spec)', () => {
     }
   });
 });
+
+describe('説明文が応答の読み方を書く（#38・#39・#40）', () => {
+  const descriptionOf = (name: string) => listed.find((t) => t.name === name)?.description ?? '';
+
+  it('SPEC-PDFSPEC-GET-REQUIREMENTS-009 get_requirements の説明文は、連番が veraPDF の ruleId と対応しないと書く', () => {
+    expect(descriptionOf('get_requirements')).toMatch(/does NOT correspond to a veraPDF ruleId/);
+    expect(descriptionOf('get_requirements')).toMatch(/section number only/);
+  });
+
+  it('SPEC-PDFSPEC-LIST-SPECS-002 list_specs の説明文は、loaded が false のときの null の意味を書く', () => {
+    expect(descriptionOf('list_specs')).toMatch(/null while `loaded` is false/);
+  });
+
+  it('SPEC-PDFSPEC-GET-DEFINITIONS-001 get_definitions の説明文は、0 件が「用語の節に項目が無い」の意味だと書く', () => {
+    expect(descriptionOf('get_definitions')).toMatch(
+      /no definitions means the term has no entry there/,
+    );
+    expect(descriptionOf('get_definitions')).toContain('search_spec');
+  });
+});

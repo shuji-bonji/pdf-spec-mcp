@@ -67,6 +67,8 @@ export const tools: ToolDefinition[] = [
       'the normative areas this corpus does NOT contain (PDF/A, PAdES). ' +
       'Read the gaps before concluding that a requirement does not exist. ' +
       'Use the returned IDs as the `spec` parameter in other tools. ' +
+      '`pages` and `outlineEntries` are null while `loaded` is false: the spec has not been opened ' +
+      'by this process yet (not that it could not be read). ' +
       '`unrecognizedFiles` names the PDFs in PDF_SPEC_DIR that no pattern recognised — they were NOT read. ' +
       'Every other tool returns the id of the spec it read as `spec` (the default when `spec` was omitted); ' +
       'compare_versions returns `specs`.',
@@ -123,7 +125,9 @@ export const tools: ToolDefinition[] = [
       'Extract normative requirements (shall/must/may) from the PDF specification (ISO 32000-2). ' +
       'Returns structured requirements with the sentence context, section, and requirement level. ' +
       'It tells you what the specification requires, never whether a given PDF satisfies it — ' +
-      'to check a file, use pdf-verify-mcp (validate_conformance / evaluate_policy).',
+      'to check a file, use pdf-verify-mcp (validate_conformance / evaluate_policy). ' +
+      'Ids R-<section>-<n> number the sentences in the order found here; the <n> does NOT ' +
+      'correspond to a veraPDF ruleId (match on the section number only).',
     inputSchema: GetRequirementsSchema,
     annotations: READ_ONLY,
   },
@@ -133,7 +137,9 @@ export const tools: ToolDefinition[] = [
     description:
       'Get term definitions from the "Terms and definitions" clause of the PDF specification ' +
       '(clause 3 of ISO 32000-2, clause 4 of ISO 32000-1 / pdf17). ' +
-      'Returns structured definitions with term, definition text, notes, and sources.',
+      'Returns structured definitions with term, definition text, notes, and sources. ' +
+      'Only that clause is searched: no definitions means the term has no entry there, not that ' +
+      'the spec never uses it — the response then names `searchedSection` and points to search_spec.',
     inputSchema: GetDefinitionsSchema,
     annotations: READ_ONLY,
   },

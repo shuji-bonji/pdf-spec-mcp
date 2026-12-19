@@ -330,6 +330,8 @@ All tools accept an optional `spec` parameter to target a specific specification
 
 List all available specification documents. Use the returned IDs as the `spec` parameter in other tools.
 
+`pages` and `outlineEntries` are filled in when this process first opens a spec. Until then they are `null` and `loaded` is `false`: the spec has not been opened yet, which is not the same as "could not be read".
+
 ```jsonc
 // List all specs
 { }
@@ -417,6 +419,8 @@ Extract normative requirements (shall / must / may) per ISO conventions.
 
 `sectionsCutByPage` lists the sections in scope whose content was cut at a page edge (see `boundary` under `get_section`); their requirements may include a neighbour's sentences or miss the tail. It is empty when every section in scope was cut at headings.
 
+The requirement ids `R-<section>-<n>` number the sentences in the order this server found them within the section. veraPDF's `ruleId` (`ISO 14289-1:2014 7.1-3`) has the same shape, but its number is the veraPDF profile's own: `R-7.1-3` and veraPDF `7.1-3` are different sentences. To go from a veraPDF rule to the text, call `get_section` with the section number (`7.1`). The response's `note` says the same.
+
 ```jsonc
 // All requirements in section 12.8
 { "section": "12.8" }
@@ -434,6 +438,8 @@ Extract normative requirements (shall / must / may) per ISO conventions.
 ### `get_definitions` — Term Definitions
 
 Look up term definitions from the "Terms and definitions" clause — clause 3 of ISO 32000-2 (71 terms), clause 4 of ISO 32000-1 / `pdf17` (48 terms). `section` in each result is the number printed in the document (`3.12`, `4.11`).
+
+Only that clause is searched. No definitions means the term has no entry in the clause, not that the specification never uses it (`outline` is defined in the body, 12.3.3, but not in clause 3). An empty result then has `searchedSection` (the clause's number and title) and `next`, which points to `search_spec` with the same term.
 
 ```jsonc
 // Search for "font" definitions

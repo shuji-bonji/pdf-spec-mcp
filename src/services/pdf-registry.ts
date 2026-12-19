@@ -108,6 +108,7 @@ export class RegistryService {
           entry.fingerprint = current;
           entry.info.pages = null;
           entry.info.outlineEntries = null;
+          entry.info.loaded = false;
         }
       }),
     );
@@ -217,6 +218,7 @@ export class RegistryService {
           pages: unchanged ? before.info.pages : null,
           category: pattern.category,
           outlineEntries: unchanged ? before.info.outlineEntries : null,
+          loaded: unchanged ? before.info.loaded : false,
           description: pattern.description,
         },
       });
@@ -314,6 +316,7 @@ export class RegistryService {
     if (data.pages !== undefined && entry.info.pages === null) {
       entry.info.pages = data.pages;
     }
+    if (data.pages !== undefined) entry.info.loaded = true;
     if (data.outlineEntries !== undefined && entry.info.outlineEntries === null) {
       entry.info.outlineEntries = data.outlineEntries;
     }

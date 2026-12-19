@@ -243,6 +243,7 @@ describe('toolHandlers', () => {
       filter: { section: '7.3', level: 'all' },
       totalRequirements: 2,
       sectionsCutByPage: [],
+      note: 'ids',
       statistics: { shall: 1, may: 1 },
       requirements: [
         {
@@ -408,6 +409,7 @@ describe('toolHandlers', () => {
         pages: 1020,
         category: 'standard',
         outlineEntries: 824,
+        loaded: true,
         description: 'PDF 2.0',
       },
       {
@@ -417,6 +419,7 @@ describe('toolHandlers', () => {
         pages: 13,
         category: 'ts',
         outlineEntries: 15,
+        loaded: true,
         description: 'ECC/PAdES',
       },
     ];

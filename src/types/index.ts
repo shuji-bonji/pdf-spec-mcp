@@ -20,6 +20,12 @@ export interface SpecInfo {
   pages: number | null; // null until PDF is first opened
   category: SpecCategory;
   outlineEntries: number | null; // null until section index is built
+  /**
+   * Whether this process has opened the spec yet (SPEC-PDFSPEC-LIST-SPECS-002).
+   * `false` means `pages` / `outlineEntries` are null because the file was not opened, not
+   * because it could not be read.
+   */
+  loaded: boolean;
   description: string;
 }
 
@@ -267,6 +273,8 @@ export interface RequirementsResult {
    * Empty when every section in scope was cut at headings.
    */
   sectionsCutByPage: Array<{ section: string; boundary: SectionBoundary }>;
+  /** What the requirement ids mean (SPEC-PDFSPEC-GET-REQUIREMENTS-009). */
+  note: string;
   requirements: Requirement[];
 }
 
@@ -287,6 +295,13 @@ export interface DefinitionsResult {
   totalDefinitions: number;
   searchTerm?: string;
   definitions: Definition[];
+  /**
+   * The clause that was searched, present when nothing was found (SPEC-PDFSPEC-GET-DEFINITIONS-001).
+   * No definitions means the term has no entry in this clause, not that the spec never uses it.
+   */
+  searchedSection?: { section: string; title: string | null };
+  /** Where to look next when nothing was found: search_spec over the whole text. */
+  next?: Array<{ action: string; reason: string }>;
 }
 
 // ========================================

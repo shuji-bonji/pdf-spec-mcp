@@ -59,6 +59,15 @@ import { collectStructTreeTables } from './table-collector.js';
  * Service class for PDF specification operations.
  * Encapsulates all state management and caching logic.
  */
+/**
+ * What `R-<section>-<n>` means (SPEC-PDFSPEC-GET-REQUIREMENTS-009・#40). veraPDF's ruleId
+ * (`ISO 14289-1:2014 7.1-3`) has the same shape, but its number is the profile's own.
+ */
+export const REQUIREMENT_ID_NOTE =
+  'Requirement ids R-<section>-<n> number the sentences in the order this server found them ' +
+  'within the section. They do not correspond to veraPDF ruleIds (e.g. "ISO 14289-1:2014 ' +
+  '7.1-3"): R-7.1-3 and veraPDF 7.1-3 are different sentences. Match on the section number only.';
+
 class PDFSpecService {
   // Per-spec caches (Map<SpecId, Promise<T>>)
   private sectionIndexMap: Map<string, Promise<SectionIndex>>;
@@ -524,6 +533,7 @@ class PDFSpecService {
       totalRequirements: filtered.length,
       statistics,
       sectionsCutByPage,
+      note: REQUIREMENT_ID_NOTE,
       requirements: filtered,
     };
   }
@@ -627,6 +637,26 @@ class PDFSpecService {
           d.term.toLowerCase().includes(searchTerm) ||
           d.definition.toLowerCase().includes(searchTerm),
       );
+    }
+
+    if (definitions.length === 0) {
+      // SPEC-PDFSPEC-GET-DEFINITIONS-001（#38）: 0 件は「用語の節に項目が無い」。仕様の本文に
+      // 出てこないとは限らない（outline は 12.3.3 にあるが用語の節には無い）
+      const title = (await this.getSectionIndex(id)).sections.get(clause)?.title ?? null;
+      return {
+        totalDefinitions: 0,
+        searchTerm: term,
+        definitions,
+        searchedSection: { section: clause, title },
+        next: [
+          {
+            action: 'call_search_spec',
+            reason:
+              `Only clause ${clause} (Terms and definitions) was searched. ` +
+              `Call search_spec with query "${term ?? ''}" on "${id}" to find the term in the body text.`,
+          },
+        ],
+      };
     }
 
     return {

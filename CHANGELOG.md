@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Three responses now say what an empty value means (#38, #39, #40). OpenSpec change
+`explain-empty-results` (#42): SPEC-PDFSPEC-GET-DEFINITIONS-001 (new capability),
+SPEC-PDFSPEC-LIST-SPECS-002 and SPEC-PDFSPEC-GET-REQUIREMENTS-009 added.
+
+### Added
+
+- **`get_definitions` names the clause it searched when nothing was found** (#38). It searches only
+  the "Terms and definitions" clause (clause 3 of ISO 32000-2, clause 4 of ISO 32000-1), so an
+  empty `definitions` meant either "not used in the specification" or "no entry in that clause",
+  and the caller could not tell which (`outline` is defined in 12.3.3 but has no entry in
+  clause 3). An empty result now has `searchedSection` (`{ section, title }`) and `next`, which
+  points to `search_spec` with the same term. The description says so.
+- **`list_specs` returns `loaded` for each spec** (#39). `pages` and `outlineEntries` are filled in
+  when this process first opens a spec, so they were `null` for the specs not opened yet, with no
+  reason given, and which specs had values depended on earlier calls. `loaded: false` now says the
+  spec has not been opened yet; it does not mean the file could not be read. The disk cache of the
+  indexes does not hold the page count, so it cannot fill these in.
+- **`get_requirements` says its ids do not correspond to veraPDF ruleIds** (#40), in the
+  description and in a `note` on every response. `R-<section>-<n>` numbers the sentences in the
+  order this server found them; veraPDF's `ISO 14289-1:2014 7.1-3` has the same shape, but its
+  number is the profile's own, so `R-7.1-3` and veraPDF `7.1-3` are different sentences. Match on
+  the section number only. The id format is unchanged.
+
 ## [0.14.0] - 2026-11-06
 
 Proposed version: 0.14.0 (the maintainer decides; `code` values change). OpenSpec changes
