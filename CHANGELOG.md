@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An empty `query` (`search_spec`), `section` (`get_section`, `get_requirements`, `get_tables`,
+  `compare_versions`) or `term` (`get_definitions`) no longer gets the same reason twice in one
+  error, as in `query: Query must not be empty, query: Query must not be empty` (#47). The length
+  check and the whitespace check both rejected the empty string. The whitespace check now leaves
+  the empty string to the length check. The published `inputSchema` is unchanged, and a
+  whitespace-only value is still refused with the same sentence.
+
 ## [0.15.0] - 2026-12-19
 
 Three responses now say what an empty value means (#38, #39, #40). OpenSpec change
