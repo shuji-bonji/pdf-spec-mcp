@@ -31,6 +31,12 @@ const {
 // Shared building blocks
 // ---------------------------------------------------------------------------
 
+/**
+ * False only for a non-empty string made of whitespace. The empty string is left to `min(1)`:
+ * when both checks reject it, the same reason is written twice in one error (#47).
+ */
+const notOnlyWhitespace = (value: string): boolean => value.length === 0 || value.trim().length > 0;
+
 /** Spec id. Optional everywhere: omitted means the default spec (see resolveSpecId). */
 const zSpec = z
   .string()
@@ -48,7 +54,7 @@ const zSpec = z
 const zSection = z
   .string()
   .min(1, 'Section must not be empty')
-  .refine((v) => v.trim().length > 0, 'Section must not be empty');
+  .refine((v) => notOnlyWhitespace(v), 'Section must not be empty');
 
 export const REQUIREMENT_LEVELS: [ISORequirementLevel, ...ISORequirementLevel[]] = [
   'shall',
@@ -102,7 +108,7 @@ export const searchSpecShape = {
     .string()
     .min(1, 'Query must not be empty')
     .max(queryMaxLength, `Query too long (max ${queryMaxLength} characters)`)
-    .refine((q) => q.trim().length > 0, 'Query must not be empty')
+    .refine((q) => notOnlyWhitespace(q), 'Query must not be empty')
     .describe('Search terms. Matched as an exact phrase first, then as AND over the words.'),
   max_results: z
     .number()
@@ -130,7 +136,7 @@ export const getDefinitionsShape = {
     .string()
     .min(1, 'term must not be empty')
     .max(termMaxLength, `term too long (max ${termMaxLength} characters)`)
-    .refine((t) => t.trim().length > 0, 'term must not be empty')
+    .refine((t) => notOnlyWhitespace(t), 'term must not be empty')
     .optional()
     .describe('Filter to definitions matching this term.'),
 };

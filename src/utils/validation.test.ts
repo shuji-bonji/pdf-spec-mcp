@@ -86,6 +86,24 @@ describe('search_spec query', () => {
     expect(() => parseArgs(SearchSpecSchema, { query: '  ' })).toThrow('must not be empty');
   });
 
+  // #47: `min(1)` and the whitespace check both rejected '', so the reason was written twice
+  it('gives the reason for an empty value once', () => {
+    const count = (schema: Parameters<typeof parseArgs>[0], args: unknown, reason: string) => {
+      try {
+        parseArgs(schema, args);
+      } catch (e) {
+        return (e as Error).message.split(reason).length - 1;
+      }
+      return 0;
+    };
+    expect(count(SearchSpecSchema, { query: '' }, 'Query must not be empty')).toBe(1);
+    expect(count(SearchSpecSchema, { query: '  ' }, 'Query must not be empty')).toBe(1);
+    expect(count(GetSectionSchema, { section: '' }, 'Section must not be empty')).toBe(1);
+    expect(count(GetSectionSchema, { section: '  ' }, 'Section must not be empty')).toBe(1);
+    expect(count(GetDefinitionsSchema, { term: '' }, 'term must not be empty')).toBe(1);
+    expect(count(GetDefinitionsSchema, { term: '  ' }, 'term must not be empty')).toBe(1);
+  });
+
   it('accepts exactly 500 characters and rejects 501', () => {
     expect(() => parseArgs(SearchSpecSchema, { query: 'a'.repeat(500) })).not.toThrow();
     expect(() => parseArgs(SearchSpecSchema, { query: 'a'.repeat(501) })).toThrow('too long');
